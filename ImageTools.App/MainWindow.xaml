@@ -1,0 +1,377 @@
+﻿<Window x:Class="ImageTools.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        Title="Image Tools"
+    Icon="Assets/app.ico"
+        Width="1180"
+        Height="780"
+        MinWidth="1000"
+        MinHeight="700"
+        WindowStartupLocation="CenterScreen"
+        Background="#F3F6FB"
+        AllowDrop="True"
+        DragOver="Window_DragOver"
+        Drop="Window_Drop">
+    <Window.Resources>
+        <SolidColorBrush x:Key="PanelBrush" Color="#F9FBFF" />
+        <SolidColorBrush x:Key="PanelBorderBrush" Color="#D6DEEA" />
+        <SolidColorBrush x:Key="PrimaryBrush" Color="#0F62FE" />
+        <SolidColorBrush x:Key="PrimaryBrushDark" Color="#0B4CD1" />
+        <SolidColorBrush x:Key="SecondaryBrush" Color="#122033" />
+        <SolidColorBrush x:Key="AccentBrush" Color="#E85D04" />
+        <SolidColorBrush x:Key="SuccessBrush" Color="#137547" />
+        <SolidColorBrush x:Key="ErrorBrush" Color="#B42318" />
+
+        <Style x:Key="CardBorderStyle" TargetType="Border">
+            <Setter Property="CornerRadius" Value="24" />
+            <Setter Property="Background" Value="{StaticResource PanelBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource PanelBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+
+        <Style x:Key="PrimaryButtonStyle" TargetType="Button">
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="Background" Value="{StaticResource PrimaryBrush}" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="18,12" />
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="MinHeight" Value="46" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="16"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="{StaticResource PrimaryBrushDark}" />
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Opacity" Value="0.45" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="SecondaryButtonStyle" TargetType="Button" BasedOn="{StaticResource PrimaryButtonStyle}">
+            <Setter Property="Background" Value="White" />
+            <Setter Property="Foreground" Value="{StaticResource SecondaryBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource PanelBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+
+        <Style x:Key="DangerButtonStyle" TargetType="Button" BasedOn="{StaticResource PrimaryButtonStyle}">
+            <Setter Property="Background" Value="#D92D20" />
+        </Style>
+
+        <Style x:Key="IconButtonStyle" TargetType="Button" BasedOn="{StaticResource SecondaryButtonStyle}">
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="MinHeight" Value="42" />
+            <Setter Property="FontSize" Value="18" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Width" Value="42" />
+            <Setter Property="Height" Value="42" />
+        </Style>
+
+        <Style TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#223041" />
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.Background>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#F4F8FF" Offset="0" />
+                <GradientStop Color="#EEF3F8" Offset="0.55" />
+                <GradientStop Color="#FFF4EA" Offset="1" />
+            </LinearGradientBrush>
+        </Grid.Background>
+
+        <Grid MaxWidth="1480" Margin="20,18,20,18" HorizontalAlignment="Center">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <Border Padding="22" Margin="0,0,0,14" Style="{StaticResource CardBorderStyle}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="24" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="16" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                        <TextBlock FontSize="30" FontWeight="Bold" Foreground="#132238" Text="Image Tools" />
+                        <TextBlock Margin="0,6,0,0" FontSize="13" Foreground="#5A6775" Text="同目录输出缩略图、AVIF、WebP" />
+                    </StackPanel>
+
+                    <Border Grid.Column="2" Padding="18" Background="#132238" CornerRadius="18">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <TextBlock FontSize="14" FontWeight="SemiBold" Foreground="White" Text="处理目录" />
+                            <Grid Grid.Row="1" Margin="0,12,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="146" />
+                                </Grid.ColumnDefinitions>
+                                <Border Grid.Column="0" MinHeight="50" Padding="16,12" Background="#0C1728" CornerRadius="14" BorderBrush="#314156" BorderThickness="1">
+                                    <TextBlock x:Name="SelectedFolderTextBlock" FontSize="14" Foreground="#F4F8FF" Text="尚未选择文件夹" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                </Border>
+                                <Button x:Name="BrowseFolderButton"
+                                        Grid.Column="1"
+                                        Margin="12,0,0,0"
+                                        Click="BrowseFolderButton_Click"
+                                        Style="{StaticResource PrimaryButtonStyle}"
+                                        Content="选择文件夹" />
+                            </Grid>
+                        </Grid>
+                    </Border>
+
+                    <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button x:Name="OpenSettingsButton"
+                                MinWidth="116"
+                                Click="OpenSettingsButton_Click"
+                                Style="{StaticResource SecondaryButtonStyle}"
+                                Content="设置" />
+                        <Button x:Name="StopButton"
+                                Margin="10,0,0,0"
+                                MinWidth="126"
+                                Click="StopButton_Click"
+                                Style="{StaticResource DangerButtonStyle}"
+                                Content="停止任务"
+                                IsEnabled="False" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Border Grid.Row="1" Padding="22" Margin="0,0,0,14" Style="{StaticResource CardBorderStyle}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock FontSize="20" FontWeight="SemiBold" Text="执行面板" />
+                        <Border Grid.Column="1" Padding="10,6" Background="#FFF8F2" CornerRadius="12" BorderBrush="#F3D2B0" BorderThickness="1">
+                            <TextBlock FontSize="12" Foreground="#8A4B11" Text="gif 自动跳过；输出到原图同目录" />
+                        </Border>
+                    </Grid>
+
+                    <Grid Grid.Row="1" Margin="0,18,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="1.1*" />
+                            <ColumnDefinition Width="12" />
+                            <ColumnDefinition Width="1.1*" />
+                            <ColumnDefinition Width="12" />
+                            <ColumnDefinition Width="1.1*" />
+                            <ColumnDefinition Width="20" />
+                            <ColumnDefinition Width="2.2*" />
+                        </Grid.ColumnDefinitions>
+
+                        <Border Grid.Column="0" Padding="16" Background="#F5F9FF" CornerRadius="18">
+                            <StackPanel>
+                                <TextBlock FontSize="13" Foreground="#5E7085" Text="待处理" />
+                                <TextBlock x:Name="PendingCountTextBlock" Margin="0,10,0,0" FontSize="30" FontWeight="Bold" Text="0" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Grid.Column="2" Padding="16" Background="#F2FBF5" CornerRadius="18">
+                            <StackPanel>
+                                <TextBlock FontSize="13" Foreground="#5E7085" Text="成功" />
+                                <TextBlock x:Name="SuccessCountTextBlock" Margin="0,10,0,0" FontSize="30" FontWeight="Bold" Foreground="{StaticResource SuccessBrush}" Text="0" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Grid.Column="4" Padding="16" Background="#FFF6F5" CornerRadius="18">
+                            <StackPanel>
+                                <TextBlock FontSize="13" Foreground="#5E7085" Text="失败 / 跳过" />
+                                <TextBlock x:Name="FailureCountTextBlock" Margin="0,10,0,0" FontSize="30" FontWeight="Bold" Foreground="{StaticResource ErrorBrush}" Text="0" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Grid.Column="6" Padding="18" Background="#F3F7FC" CornerRadius="18">
+                            <StackPanel>
+                                <TextBlock FontSize="13" FontWeight="SemiBold" Text="当前任务信息" />
+                                <TextBlock x:Name="SummaryTextBlock" Margin="0,10,0,0" FontSize="13" Foreground="#526171" Text="请选择一个文件夹开始。" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <Grid Grid.Row="2" Margin="0,18,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="200" />
+                            <ColumnDefinition Width="12" />
+                            <ColumnDefinition Width="220" />
+                            <ColumnDefinition Width="12" />
+                            <ColumnDefinition Width="150" />
+                            <ColumnDefinition Width="20" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <Button x:Name="ThumbnailButton" Grid.Column="0" Click="ThumbnailButton_Click" Style="{StaticResource PrimaryButtonStyle}" Content="生成缩略图" />
+                        <Button x:Name="FormatButton" Grid.Column="2" Click="FormatButton_Click" Style="{StaticResource SecondaryButtonStyle}" Content="生成 AVIF + WebP" />
+                        <Button x:Name="RescanButton" Grid.Column="4" Click="RescanButton_Click" Style="{StaticResource SecondaryButtonStyle}" Content="重新扫描" />
+
+                        <StackPanel Grid.Column="6" VerticalAlignment="Center">
+                            <TextBlock x:Name="StatusTextBlock" FontSize="13" Foreground="#526171" Text="等待任务开始。" TextWrapping="Wrap" />
+                            <ProgressBar x:Name="ProgressBar" Margin="0,8,0,0" Height="10" Maximum="100" Value="0" Background="#E7EDF5" Foreground="{StaticResource PrimaryBrush}" />
+                        </StackPanel>
+                    </Grid>
+                </Grid>
+            </Border>
+
+            <Border Grid.Row="2" Padding="20" Style="{StaticResource CardBorderStyle}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <DockPanel Margin="0,0,0,12">
+                        <TextBlock DockPanel.Dock="Left" FontSize="18" FontWeight="SemiBold" Text="任务日志" />
+                        <TextBlock DockPanel.Dock="Right" FontSize="12" Foreground="#6B7785" Text="最近事件显示在最上方" />
+                    </DockPanel>
+
+                    <Border Grid.Row="1" Background="#0E1A2B" CornerRadius="20">
+                        <ListBox x:Name="LogListBox"
+                                 Margin="12"
+                                 Background="Transparent"
+                                 BorderThickness="0"
+                                 Foreground="#E6EEF7"
+                                 FontFamily="Consolas"
+                                 FontSize="13"
+                                 ScrollViewer.VerticalScrollBarVisibility="Auto" />
+                    </Border>
+                </Grid>
+            </Border>
+
+            <Border Grid.Row="3" Margin="0,14,0,0" Padding="18,12" Background="#132238" CornerRadius="16">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Left" FontSize="13" Foreground="#D4DFEA" Text="设置已移入弹窗；主界面只保留执行相关内容。" />
+                    <TextBlock x:Name="FooterTextBlock" DockPanel.Dock="Right" FontSize="13" Foreground="#D4DFEA" Text="空闲" />
+                </DockPanel>
+            </Border>
+
+            <Grid x:Name="SettingsOverlay" Grid.RowSpan="4" Background="#880B1220" Visibility="Collapsed">
+                <Border Width="500"
+                        MaxHeight="700"
+                        Padding="26"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Background="#F9FBFF"
+                        BorderBrush="#D6DEEA"
+                        BorderThickness="1"
+                        CornerRadius="24">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock FontSize="24" FontWeight="Bold" Text="设置" />
+                                <TextBlock Margin="0,6,0,0" FontSize="13" Foreground="#5E7085" Text="保存后会写入本地配置，下次启动自动恢复。" />
+                            </StackPanel>
+                            <Button Grid.Column="1"
+                                    Click="CloseSettingsButton_Click"
+                                    Style="{StaticResource IconButtonStyle}"
+                                    Content="X" />
+                        </Grid>
+
+                        <ScrollViewer Grid.Row="1"
+                                      Margin="0,24,0,0"
+                                      VerticalScrollBarVisibility="Auto"
+                                      HorizontalScrollBarVisibility="Disabled">
+                            <StackPanel Margin="0,0,6,0">
+                                <TextBlock Margin="0,0,0,8" FontSize="13" Foreground="#526171" Text="缩略图最长边" />
+                                <TextBox x:Name="ThumbnailSizeTextBox" Padding="14,10" FontSize="16" Text="512" BorderBrush="#CBD6E2" BorderThickness="1" />
+
+                                <TextBlock Margin="0,18,0,8" FontSize="13" Foreground="#526171" Text="AVIF 质量" />
+                                <TextBox x:Name="AvifQualityTextBox" Padding="14,10" FontSize="16" Text="55" BorderBrush="#CBD6E2" BorderThickness="1" />
+
+                                <TextBlock Margin="0,18,0,8" FontSize="13" Foreground="#526171" Text="WebP 质量" />
+                                <TextBox x:Name="WebpQualityTextBox" Padding="14,10" FontSize="16" Text="82" BorderBrush="#CBD6E2" BorderThickness="1" />
+
+                                <TextBlock Margin="0,18,0,8" FontSize="13" Foreground="#526171" Text="缩略图过滤正则" />
+                                <TextBox x:Name="ThumbnailExcludePatternTextBox" Padding="14,10" FontSize="15" BorderBrush="#CBD6E2" BorderThickness="1" />
+
+                                <TextBlock Margin="0,18,0,8" FontSize="13" Foreground="#526171" Text="AVIF / WebP 过滤正则" />
+                                <TextBox x:Name="FormatExcludePatternTextBox" Padding="14,10" FontSize="15" BorderBrush="#CBD6E2" BorderThickness="1" />
+
+                                <Border Margin="0,18,0,0" Padding="14" Background="#F3F7FC" CornerRadius="14" BorderBrush="#DCE6F0" BorderThickness="1">
+                                    <StackPanel>
+                                        <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="#334155" Text="测试正则说明" />
+                                        <TextBlock Margin="0,8,0,0" FontSize="12" Foreground="#526171" Text="正则匹配对象是相对于当前处理目录的路径，并统一使用 / 作为分隔符。" TextWrapping="Wrap" />
+                                        <TextBlock Margin="0,6,0,0" FontSize="12" Foreground="#526171" Text="例如文件 D:/pics/raw/a.jpg，在处理目录 D:/pics 下会参与匹配的文本是 raw/a.jpg。" TextWrapping="Wrap" />
+                                        <TextBlock Margin="0,10,0,0" FontSize="12" FontWeight="SemiBold" Foreground="#334155" Text="示例" />
+                                        <TextBlock Margin="0,6,0,0" FontSize="12" Foreground="#526171" Text="1. 过滤 raw 目录: ^raw/" TextWrapping="Wrap" />
+                                        <TextBlock Margin="0,4,0,0" FontSize="12" Foreground="#526171" Text="2. 过滤所有 _proc 文件: _proc\." TextWrapping="Wrap" />
+                                        <TextBlock Margin="0,4,0,0" FontSize="12" Foreground="#526171" Text="3. 过滤指定命名: ^IMG_\d+" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Border>
+
+                                <CheckBox x:Name="IncludeSubfoldersCheckBox" Margin="0,18,0,0" FontSize="14" Content="包含子文件夹" />
+                                <CheckBox x:Name="SkipExistingCheckBox" Margin="0,12,0,0" FontSize="14" IsChecked="True" Content="跳过已存在输出文件" />
+
+                                <Border Margin="0,20,0,0" Padding="14" Background="#FFF8F2" CornerRadius="14" BorderBrush="#F3D2B0" BorderThickness="1">
+                                    <TextBlock FontSize="12" Foreground="#7A3E00" Text="缩略图默认规则是过滤包含 index、banner 的文件，以及以 _proc 结尾的文件。点“恢复默认”会填回这条规则；手动留空并保存则表示不过滤。" TextWrapping="Wrap" />
+                                </Border>
+                            </StackPanel>
+                        </ScrollViewer>
+
+                        <StackPanel Grid.Row="2" Margin="0,24,0,0" Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button MinWidth="120"
+                                Click="RestoreDefaultsButton_Click"
+                                Style="{StaticResource SecondaryButtonStyle}"
+                                Content="恢复默认" />
+                            <Button MinWidth="108"
+                                    Click="CloseSettingsButton_Click"
+                                    Style="{StaticResource SecondaryButtonStyle}"
+                                    Content="取消" />
+                            <Button Margin="12,0,0,0"
+                                    MinWidth="130"
+                                    Click="SaveSettingsButton_Click"
+                                    Style="{StaticResource PrimaryButtonStyle}"
+                                    Content="保存设置" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>

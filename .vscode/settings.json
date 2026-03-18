@@ -1,0 +1,10 @@
+{
+  "chat.tools.terminal.autoApprove": {
+    "/^dotnet --list-sdks$/": {
+      "approve": true,
+      "matchCommandLine": true
+    },
+    "dotnet build": true,
+    "dotnet publish": true
+  }
+}

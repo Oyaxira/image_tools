@@ -1,0 +1,76 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: 'Release tag, e.g. v1.0.0'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+
+    env:
+      PROJECT_PATH: ImageTools.App/ImageTools.App.csproj
+      PUBLISH_DIR: ImageTools.App/bin/Release/net8.0-windows/win-x64/publish
+      PORTABLE_DIR: release/ImageTools-win-x64-portable
+      ZIP_PATH: release/ImageTools-win-x64-portable.zip
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Publish app
+        shell: pwsh
+        run: dotnet publish $env:PROJECT_PATH -c Release -r win-x64 --self-contained true /p:PublishSingleFile=true
+
+      - name: Prepare portable package
+        shell: pwsh
+        run: |
+          if (Test-Path $env:PORTABLE_DIR) {
+            Remove-Item $env:PORTABLE_DIR -Recurse -Force
+          }
+
+          New-Item -ItemType Directory -Path $env:PORTABLE_DIR -Force | Out-Null
+
+          Get-ChildItem $env:PUBLISH_DIR -File |
+            Where-Object { $_.Extension -ne '.pdb' } |
+            ForEach-Object {
+              Copy-Item $_.FullName -Destination (Join-Path $env:PORTABLE_DIR $_.Name) -Force
+            }
+
+          if (Test-Path $env:ZIP_PATH) {
+            Remove-Item $env:ZIP_PATH -Force
+          }
+
+          Compress-Archive -Path (Join-Path $env:PORTABLE_DIR '*') -DestinationPath $env:ZIP_PATH -Force
+
+      - name: Resolve release tag
+        id: release_tag
+        shell: pwsh
+        run: |
+          $tagName = '${{ github.event.inputs.tag_name }}'
+          if ([string]::IsNullOrWhiteSpace($tagName)) {
+            $tagName = '${{ github.ref_name }}'
+          }
+
+          "tag_name=$tagName" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.release_tag.outputs.tag_name }}
+          files: release/ImageTools-win-x64-portable.zip
+          generate_release_notes: true
